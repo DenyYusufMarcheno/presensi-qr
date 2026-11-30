@@ -116,7 +116,7 @@ erDiagram
     IMPORT_BATCHES {
         bigint id PK
         bigint uploaded_by FK
-        string jenis "mahasiswa | kelas | ruang | jadwal"
+        string jenis "ruang | kelas | mahasiswa | jadwal | peserta"
         string nama_file
         string status "success | failed"
         json baris_gagal "nomor baris dan pesan error"
