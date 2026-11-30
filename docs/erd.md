@@ -33,6 +33,7 @@ erDiagram
         string role "administrator | dosen | mahasiswa"
         string npm_nidn UK "nullable"
         string telegram_chat_id "nullable"
+        boolean must_change_password "default false"
         timestamps created_at_updated_at
     }
     COURSES {

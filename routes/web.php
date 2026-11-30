@@ -1,6 +1,13 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Admin\AcademicClassController;
+use App\Http\Controllers\Admin\ClassEnrollmentController;
+use App\Http\Controllers\Admin\CourseController;
+use App\Http\Controllers\Admin\MasterDataController;
+use App\Http\Controllers\Admin\MasterDataImportController;
+use App\Http\Controllers\Admin\RoomController;
+use App\Http\Controllers\Admin\ScheduleController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -16,5 +23,19 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+Route::middleware(['auth', 'role:administrator'])
+    ->prefix('admin/master-data')
+    ->name('admin.master-data.')
+    ->group(function () {
+        Route::get('/', [MasterDataController::class, 'index'])->name('index');
+        Route::get('import', [MasterDataImportController::class, 'create'])->name('import.create');
+        Route::post('import', [MasterDataImportController::class, 'store'])->name('import.store');
+        Route::resource('courses', CourseController::class)->except('show');
+        Route::resource('classes', AcademicClassController::class)->except('show');
+        Route::resource('rooms', RoomController::class)->except('show');
+        Route::resource('schedules', ScheduleController::class)->except('show');
+        Route::resource('enrollments', ClassEnrollmentController::class)->except('show');
+    });
 
 require __DIR__.'/auth.php';

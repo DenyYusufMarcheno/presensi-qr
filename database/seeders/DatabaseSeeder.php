@@ -18,18 +18,18 @@ class DatabaseSeeder extends Seeder
     {
         User::updateOrCreate(
             ['email' => 'admin@presensi.test'],
-            ['name' => 'Administrator', 'password' => 'password', 'role' => UserRole::Administrator],
+            ['name' => 'Administrator', 'password' => 'password', 'role' => UserRole::Administrator, 'must_change_password' => false],
         );
 
         User::updateOrCreate(
             ['email' => 'dosen@presensi.test'],
-            ['name' => 'Dosen', 'password' => 'password', 'role' => UserRole::Dosen],
+            ['name' => 'Dosen', 'password' => 'password', 'role' => UserRole::Dosen, 'must_change_password' => false],
         );
 
         foreach (range(1, 3) as $number) {
             User::updateOrCreate(
                 ['email' => "mahasiswa{$number}@presensi.test"],
-                ['name' => "Mahasiswa {$number}", 'password' => 'password', 'role' => UserRole::Mahasiswa],
+                ['name' => "Mahasiswa {$number}", 'password' => 'password', 'role' => UserRole::Mahasiswa, 'must_change_password' => false],
             );
         }
     }
