@@ -31,7 +31,7 @@ erDiagram
         string email UK
         string password
         string role "administrator | dosen | mahasiswa"
-        string nim_nidn UK "nullable"
+        string npm_nidn UK "nullable"
         string telegram_chat_id "nullable"
         timestamps created_at_updated_at
     }
@@ -147,7 +147,7 @@ erDiagram
 ## Catatan desain
 
 - **Peran pengguna** disimpan di kolom `users.role`, bukan lewat paket permission, supaya jumlah tabel tetap 13.
-- **`users`** dipakai untuk admin, dosen, dan mahasiswa. `nim_nidn` diisi sesuai peran.
+- **`users`** dipakai untuk admin, dosen, dan mahasiswa. `npm_nidn` diisi sesuai peran.
 - **`qr_tokens`** hanya menyimpan hash token (`token_hash`), bukan token mentah (KS-02, KS-03).
 - **`attendances`** memiliki unique key `(session_id, student_id)` agar tidak ada presensi ganda (FR-PR-06).
 - **`attendances`** menyimpan koordinat, akurasi GPS, dan jarak. Data IP dan user-agent lengkap ada di `audit_logs` (FR-LG-01).
