@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserRole;
 use App\Models\User;
 
 test('login screen can be rendered', function () {
@@ -18,6 +19,21 @@ test('users can authenticate using the login screen', function () {
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
+});
+
+test('users with each role can authenticate', function () {
+    foreach (UserRole::cases() as $role) {
+        $user = User::factory()->create(['role' => $role]);
+
+        $response = $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($user);
+        $response->assertRedirect(route('dashboard', absolute: false));
+        auth()->logout();
+    }
 });
 
 test('users can not authenticate with invalid password', function () {
