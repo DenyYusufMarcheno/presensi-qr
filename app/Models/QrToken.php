@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -17,6 +18,11 @@ class QrToken extends Model
             'issued_at' => 'datetime',
             'expires_at' => 'datetime',
         ];
+    }
+
+    public function scopeWhereTokenHash(Builder $query, string $tokenHash): Builder
+    {
+        return $query->where('token_hash', '=', $tokenHash);
     }
 
     public function session(): BelongsTo

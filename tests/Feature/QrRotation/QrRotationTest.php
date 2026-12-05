@@ -81,7 +81,14 @@ test('QR rotation defaults to 20 seconds and stores only the token hash', functi
 
     foreach (Schema::getTableListing() as $tableName) {
         foreach (Schema::getColumnListing($tableName) as $columnName) {
-            expect(DB::table($tableName)->where($columnName, $plainToken)->exists())->toBeFalse();
+            $columnType = strtolower(Schema::getColumnType($tableName, $columnName));
+
+            if (! in_array($columnType, ['string', 'varchar', 'char', 'text', 'mediumtext', 'longtext', 'json'], true)) {
+                continue;
+            }
+
+            expect(DB::table($tableName)->where($columnName, 'like', '%'.$plainToken.'%')->exists())
+                ->toBeFalse();
         }
     }
 });

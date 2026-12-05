@@ -59,7 +59,7 @@ test('a room row error rejects the whole file and displays its physical row numb
 
     expect(Room::count())->toBe(0)
         ->and(ImportBatch::firstOrFail()->status)->toBe('failed')
-        ->and(ImportBatch::firstOrFail()->baris_gagal)->toBe([[
+        ->and(ImportBatch::firstOrFail()->baris_gagal)->toEqual([[
             'nomor_baris' => 2,
             'pesan' => 'Nilai latitude di luar rentang -90–90',
         ]]);

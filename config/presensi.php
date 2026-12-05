@@ -7,4 +7,5 @@ return [
     'minimum_tolerance_minutes' => 1,
     'maximum_tolerance_minutes' => 60,
     'qr_rotation_seconds' => env('QR_ROTATION_SECONDS', 20),
+    'gps_max_accuracy_m' => 50,
 ];

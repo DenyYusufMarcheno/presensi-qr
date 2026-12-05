@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Lecturer\ClassSessionController;
 use App\Http\Controllers\Lecturer\QrProjectorController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Student\AttendanceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -49,6 +50,17 @@ Route::middleware(['auth', 'role:dosen'])
         Route::patch('sesi/{classSession}/tutup', [ClassSessionController::class, 'close'])->name('sessions.close');
         Route::get('sesi/{classSession}/proyektor', [QrProjectorController::class, 'show'])->name('sessions.projector');
         Route::get('sesi/{classSession}/qr-token', [QrProjectorController::class, 'token'])->name('sessions.qr-token');
+    });
+
+Route::middleware(['auth', 'role:mahasiswa'])
+    ->prefix('mahasiswa')
+    ->name('mahasiswa.')
+    ->group(function () {
+        Route::get('presensi', [AttendanceController::class, 'index'])
+            ->name('attendance.index');
+        Route::post('presensi', [AttendanceController::class, 'store'])
+            ->middleware('throttle:attendance')
+            ->name('attendance.store');
     });
 
 require __DIR__.'/auth.php';

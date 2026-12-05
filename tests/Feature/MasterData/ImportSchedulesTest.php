@@ -54,7 +54,8 @@ test('schedule import rejects missing room and lecturer references without savin
 
     expect(Schedule::count())->toBe(0)
         ->and(ImportBatch::firstOrFail()->status)->toBe('failed')
-        ->and(ImportBatch::firstOrFail()->baris_gagal)->toHaveCount(2);
+        ->and(ImportBatch::firstOrFail()->baris_gagal)->toHaveCount(2)
+        ->and(array_column(ImportBatch::firstOrFail()->baris_gagal, 'nomor_baris'))->toBe([2, 3]);
 });
 
 test('valid schedule import resolves existing class room and lecturer', function () {
