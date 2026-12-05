@@ -82,6 +82,7 @@ erDiagram
         string status "open | closed"
         datetime opened_at
         datetime closed_at "nullable"
+        unique schedule_id_tanggal
     }
     QR_TOKENS {
         bigint id PK

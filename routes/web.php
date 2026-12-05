@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\MasterDataController;
 use App\Http\Controllers\Admin\MasterDataImportController;
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\ScheduleController;
+use App\Http\Controllers\Lecturer\ClassSessionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -36,6 +37,15 @@ Route::middleware(['auth', 'role:administrator'])
         Route::resource('rooms', RoomController::class)->except('show');
         Route::resource('schedules', ScheduleController::class)->except('show');
         Route::resource('enrollments', ClassEnrollmentController::class)->except('show');
+    });
+
+Route::middleware(['auth', 'role:dosen'])
+    ->prefix('dosen')
+    ->name('dosen.')
+    ->group(function () {
+        Route::get('sesi', [ClassSessionController::class, 'index'])->name('sessions.index');
+        Route::post('jadwal/{schedule}/sesi', [ClassSessionController::class, 'store'])->name('schedules.sessions.store');
+        Route::patch('sesi/{classSession}/tutup', [ClassSessionController::class, 'close'])->name('sessions.close');
     });
 
 require __DIR__.'/auth.php';

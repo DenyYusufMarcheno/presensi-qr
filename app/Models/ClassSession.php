@@ -5,14 +5,48 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 #[Fillable(['schedule_id', 'opened_by', 'tanggal', 'mode', 'toleransi_menit', 'status', 'opened_at', 'closed_at'])]
 class ClassSession extends Model
 {
     public $timestamps = false;
 
+    protected function casts(): array
+    {
+        return [
+            'tanggal' => 'date',
+            'opened_at' => 'datetime',
+            'closed_at' => 'datetime',
+        ];
+    }
+
     public function schedule(): BelongsTo
     {
         return $this->belongsTo(Schedule::class);
+    }
+
+    public function openedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'opened_by');
+    }
+
+    public function acceptingAttendance(): bool
+    {
+        // FR-DS-03: Attendance is accepted only while open, within the session tolerance, and no later than the scheduled end time.
+        if ($this->status !== 'open') {
+            return false;
+        }
+
+        $now = Carbon::now('Asia/Jakarta');
+        $openedAt = Carbon::parse($this->getRawOriginal('opened_at'), 'Asia/Jakarta');
+        $sessionDate = Carbon::parse($this->getRawOriginal('tanggal'), 'Asia/Jakarta')->toDateString();
+        $scheduledEnd = Carbon::parse(
+            $sessionDate.' '.$this->schedule->jam_selesai,
+            'Asia/Jakarta',
+        );
+
+        return $now->lessThanOrEqualTo($openedAt->copy()->addMinutes($this->toleransi_menit))
+            && $now->lessThanOrEqualTo($scheduledEnd);
     }
 }
