@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 #[Fillable(['schedule_id', 'opened_by', 'tanggal', 'mode', 'toleransi_menit', 'status', 'opened_at', 'closed_at'])]
@@ -29,6 +30,11 @@ class ClassSession extends Model
     public function openedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'opened_by');
+    }
+
+    public function qrTokens(): HasMany
+    {
+        return $this->hasMany(QrToken::class, 'session_id');
     }
 
     public function acceptingAttendance(): bool

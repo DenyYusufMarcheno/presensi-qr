@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Lecturer\OpenClassSessionRequest;
 use App\Models\ClassSession;
 use App\Models\Schedule;
+use App\Services\QrTokenCleanupService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -102,22 +103,40 @@ class ClassSessionController extends Controller
         return to_route('dosen.sessions.index')->with('status', 'Sesi kelas berhasil dibuka.');
     }
 
-    public function close(ClassSession $classSession): RedirectResponse
-    {
+    // FR-QR-01, KS-02, KS-03
+    public function close(
+        ClassSession $classSession,
+        QrTokenCleanupService $cleanupService,
+    ): RedirectResponse {
         abort_unless(
             (int) $classSession->schedule()->value('lecturer_id') === (int) auth()->id(),
             403,
             'Akses ditolak',
         );
 
-        if ($classSession->status !== 'open') {
+        $closed = DB::transaction(function () use ($classSession, $cleanupService): bool {
+            $lockedSession = ClassSession::query()
+                ->whereKey($classSession->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedSession->status !== 'open') {
+                return false;
+            }
+
+            $lockedSession->update([
+                'status' => 'closed',
+                'closed_at' => Carbon::now('Asia/Jakarta'),
+            ]);
+
+            $cleanupService->cleanup($lockedSession);
+
+            return true;
+        });
+
+        if (! $closed) {
             return back()->withErrors(['session' => 'Sesi sudah ditutup.']);
         }
-
-        $classSession->update([
-            'status' => 'closed',
-            'closed_at' => Carbon::now('Asia/Jakarta'),
-        ]);
 
         return to_route('dosen.sessions.index')->with('status', 'Sesi kelas berhasil ditutup.');
     }

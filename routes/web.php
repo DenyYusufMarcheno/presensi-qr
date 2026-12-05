@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\AcademicClassController;
 use App\Http\Controllers\Admin\ClassEnrollmentController;
 use App\Http\Controllers\Admin\CourseController;
@@ -9,6 +8,8 @@ use App\Http\Controllers\Admin\MasterDataImportController;
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Lecturer\ClassSessionController;
+use App\Http\Controllers\Lecturer\QrProjectorController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -46,6 +47,8 @@ Route::middleware(['auth', 'role:dosen'])
         Route::get('sesi', [ClassSessionController::class, 'index'])->name('sessions.index');
         Route::post('jadwal/{schedule}/sesi', [ClassSessionController::class, 'store'])->name('schedules.sessions.store');
         Route::patch('sesi/{classSession}/tutup', [ClassSessionController::class, 'close'])->name('sessions.close');
+        Route::get('sesi/{classSession}/proyektor', [QrProjectorController::class, 'show'])->name('sessions.projector');
+        Route::get('sesi/{classSession}/qr-token', [QrProjectorController::class, 'token'])->name('sessions.qr-token');
     });
 
 require __DIR__.'/auth.php';

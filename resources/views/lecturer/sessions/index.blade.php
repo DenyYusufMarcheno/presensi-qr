@@ -53,6 +53,10 @@
                                     Dibuka pukul {{ $todaySession->opened_at }}
                                 </p>
                                 @if ($todaySession->status === 'open')
+                                    <a class="mt-4 inline-flex rounded-md bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600"
+                                       href="{{ route('dosen.sessions.projector', $todaySession) }}">
+                                        Tampilkan QR di proyektor
+                                    </a>
                                     <form class="mt-4" method="POST" action="{{ route('dosen.sessions.close', $todaySession) }}">
                                         @csrf
                                         @method('PATCH')

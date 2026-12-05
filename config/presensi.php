@@ -6,4 +6,5 @@ return [
     'default_tolerance_minutes' => 10,
     'minimum_tolerance_minutes' => 1,
     'maximum_tolerance_minutes' => 60,
+    'qr_rotation_seconds' => env('QR_ROTATION_SECONDS', 20),
 ];
