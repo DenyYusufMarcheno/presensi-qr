@@ -30,6 +30,8 @@ test('lecturer can approve izin and update alpha attendance with an audit record
         ->assertRedirect(route('dosen.sessions.leave-requests', $this->session));
 
     $audit = AuditLog::query()->where('entity_type', 'leave_request')->firstOrFail();
+    $payload = $audit->payload;
+    ksort($payload);
 
     expect($this->leaveRequest->fresh()->status)->toBe('approved')
         ->and($this->leaveRequest->fresh()->decided_by)->toBe($this->context['lecturer']->id)
@@ -37,7 +39,11 @@ test('lecturer can approve izin and update alpha attendance with an audit record
         ->and($attendance->fresh()->status)->toBe('izin')
         ->and($attendance->fresh()->checked_at)->toBeNull()
         ->and($audit->entity_id)->toBe($this->leaveRequest->id)
-        ->and($audit->payload)->toBe(['type' => 'izin', 'decision' => 'approved']);
+        ->and($payload)->toBe([
+            'decision' => 'approved',
+            'has_reason' => false,
+            'leave_type' => 'izin',
+        ]);
 });
 
 test('approval creates attendance when its row does not exist', function () {
@@ -56,29 +62,35 @@ test('approval creates attendance when its row does not exist', function () {
         ->and($attendance->checked_at)->toBeNull();
 });
 
-test('lecturer rejection leaves alpha attendance unchanged and audits the reason', function () {
+test('lecturer rejection leaves alpha attendance unchanged and audits reason metadata without the text', function () {
     $attendance = Attendance::query()->create([
         'session_id' => $this->session->id,
         'student_id' => $this->context['student']->id,
         'status' => 'alpha',
     ]);
+    $leaveReason = $this->leaveRequest->alasan;
+    $rejectionReason = 'contoh alasan uji';
 
     $this->actingAs($this->context['lecturer'])
         ->patch(route('dosen.leave-requests.reject', $this->leaveRequest), [
-            'alasan_penolakan' => 'Bukti tidak sesuai.',
+            'alasan_penolakan' => $rejectionReason,
         ])
         ->assertRedirect(route('dosen.sessions.leave-requests', $this->session));
 
     $audit = AuditLog::query()->where('entity_type', 'leave_request')->firstOrFail();
+    $payload = $audit->payload;
+    ksort($payload);
 
     expect($this->leaveRequest->fresh()->status)->toBe('rejected')
         ->and($this->leaveRequest->fresh()->decided_by)->toBe($this->context['lecturer']->id)
+        ->and($this->leaveRequest->fresh()->alasan)->toBe($leaveReason)
         ->and($attendance->fresh()->status)->toBe('alpha')
-        ->and($audit->payload)->toBe([
-            'type' => 'izin',
+        ->and($payload)->toBe([
             'decision' => 'rejected',
-            'rejection_reason' => 'Bukti tidak sesuai.',
-        ]);
+            'has_reason' => true,
+            'leave_type' => 'izin',
+        ])
+        ->and(json_encode($payload))->not->toContain($rejectionReason);
 });
 
 test('decisions cannot be repeated or reversed', function () {

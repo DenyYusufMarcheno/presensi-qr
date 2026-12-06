@@ -214,13 +214,10 @@ class LeaveRequestService
             ]);
 
             $payload = [
-                'type' => $lockedRequest->type,
                 'decision' => $decision,
+                'leave_type' => $lockedRequest->type,
+                'has_reason' => filled($rejectionReason),
             ];
-
-            if (! $approve) {
-                $payload['rejection_reason'] = $rejectionReason;
-            }
 
             AuditLog::query()->create([
                 'user_id' => $lecturer->id,
