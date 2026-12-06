@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Lecturer;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Lecturer\OpenClassSessionRequest;
+use App\Models\AuditLog;
+use App\Models\ClassEnrollment;
 use App\Models\ClassSession;
 use App\Models\Schedule;
 use App\Services\QrTokenCleanupService;
@@ -76,14 +78,18 @@ class ClassSessionController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($lockedSchedule->classSessions()
+            $existingSession = $lockedSchedule->classSessions()
                 ->where('tanggal', '>=', $now->toDateString())
                 ->where('tanggal', '<', $now->copy()->addDay()->toDateString())
-                ->exists()) {
+                ->first();
+
+            if ($existingSession !== null) {
+                $this->initializeAttendances($existingSession, $request, $now);
+
                 return null;
             }
 
-            return $lockedSchedule->classSessions()->create([
+            $session = $lockedSchedule->classSessions()->create([
                 'opened_by' => $request->user()->id,
                 'tanggal' => $now->toDateString(),
                 'mode' => $request->validated('mode'),
@@ -91,6 +97,10 @@ class ClassSessionController extends Controller
                 'status' => 'open',
                 'opened_at' => $now,
             ]);
+
+            $this->initializeAttendances($session, $request, $now);
+
+            return $session;
         });
 
         if ($session === null) {
@@ -101,6 +111,45 @@ class ClassSessionController extends Controller
         }
 
         return to_route('dosen.sessions.index')->with('status', 'Sesi kelas berhasil dibuka.');
+    }
+
+    // FR-DS-03
+    private function initializeAttendances(
+        ClassSession $session,
+        OpenClassSessionRequest $request,
+        Carbon $openedAt,
+    ): void {
+        if (AuditLog::query()
+            ->where('action', 'attendance.initialized')
+            ->where('entity_type', 'class_session')
+            ->where('entity_id', $session->id)
+            ->exists()) {
+            return;
+        }
+
+        $studentIds = ClassEnrollment::query()
+            ->where('class_id', $session->schedule->class_id)
+            ->pluck('student_id');
+        $attendanceRows = $studentIds->map(fn (int $studentId): array => [
+            'session_id' => $session->id,
+            'student_id' => $studentId,
+            'status' => 'alpha',
+        ])->all();
+
+        $createdCount = $attendanceRows === []
+            ? 0
+            : DB::table('attendances')->insertOrIgnore($attendanceRows);
+
+        AuditLog::query()->create([
+            'user_id' => $request->user()->id,
+            'action' => 'attendance.initialized',
+            'entity_type' => 'class_session',
+            'entity_id' => $session->id,
+            'payload' => ['created_count' => $createdCount],
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'created_at' => $openedAt,
+        ]);
     }
 
     // FR-QR-01, KS-02, KS-03

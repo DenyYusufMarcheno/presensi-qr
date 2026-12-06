@@ -92,6 +92,9 @@
                                            max="{{ config('presensi.maximum_tolerance_minutes') }}"
                                            value="{{ old('toleransi_menit', config('presensi.default_tolerance_minutes')) }}"
                                            required>
+                                    <p class="mt-1 text-xs text-slate-500">
+                                        Rentang {{ config('presensi.minimum_tolerance_minutes') }} sampai {{ config('presensi.maximum_tolerance_minutes') }} menit.
+                                    </p>
                                 </div>
                                 <div class="flex items-end">
                                     <button class="w-full rounded-md bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600" type="submit">

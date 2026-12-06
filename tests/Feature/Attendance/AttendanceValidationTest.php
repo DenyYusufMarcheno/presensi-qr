@@ -189,7 +189,7 @@ test('validation rejects an open session outside its attendance tolerance', func
         -7.2819,
         112.797,
         10,
-    ), 'session_closed');
+    ), 'after_tolerance');
 });
 
 test('validation rejects an unknown token', function () {

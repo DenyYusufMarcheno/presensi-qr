@@ -42,13 +42,19 @@ class OpenClassSessionRequest extends FormRequest
      */
     public function messages(): array
     {
+        $toleranceRange = 'Toleransi harus berada dalam rentang '
+            .config('presensi.minimum_tolerance_minutes')
+            .' sampai '
+            .config('presensi.maximum_tolerance_minutes')
+            .' menit.';
+
         return [
             'mode.required' => 'Mode sesi wajib dipilih.',
             'mode.in' => 'Mode sesi harus luring, daring, atau asinkron.',
             'toleransi_menit.required' => 'Toleransi menit wajib diisi.',
             'toleransi_menit.integer' => 'Toleransi menit harus berupa angka bulat.',
-            'toleransi_menit.min' => 'Toleransi minimal :min menit.',
-            'toleransi_menit.max' => 'Toleransi maksimal :max menit.',
+            'toleransi_menit.min' => $toleranceRange,
+            'toleransi_menit.max' => $toleranceRange,
         ];
     }
 }

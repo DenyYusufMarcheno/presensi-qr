@@ -54,18 +54,47 @@ class AttendanceService
                     $gpsAccuracy,
                 );
 
-                $checkedAt = Carbon::now('Asia/Jakarta');
-                $attendance = Attendance::query()->create([
-                    'session_id' => $sessionId,
-                    'student_id' => $student->id,
-                    'qr_token_id' => $validated['token']->id,
-                    'status' => 'hadir',
-                    'checked_at' => $checkedAt,
-                    'latitude' => $validated['latitude'],
-                    'longitude' => $validated['longitude'],
-                    'gps_accuracy' => $validated['gps_accuracy'],
-                    'distance_m' => $validated['distance_m'],
+                DB::table('attendances')->insertOrIgnore([
+                    [
+                        'session_id' => $sessionId,
+                        'student_id' => $student->id,
+                        'status' => 'alpha',
+                    ],
                 ]);
+
+                $attendance = Attendance::query()
+                    ->where('session_id', $sessionId)
+                    ->where('student_id', $student->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $checkedAt = Carbon::now('Asia/Jakarta');
+                $updatedCount = Attendance::query()
+                    ->whereKey($attendance->id)
+                    ->where('status', 'alpha')
+                    ->update([
+                        'qr_token_id' => $validated['token']->id,
+                        'status' => 'hadir',
+                        'checked_at' => $checkedAt,
+                        'latitude' => $validated['latitude'],
+                        'longitude' => $validated['longitude'],
+                        'gps_accuracy' => $validated['gps_accuracy'],
+                        'distance_m' => $validated['distance_m'],
+                    ]);
+
+                if ($updatedCount === 0) {
+                    throw new AttendanceValidationException(
+                        $sessionId,
+                        'already_recorded',
+                        [
+                            'student_id' => $student->id,
+                            'qr_token_id' => $validated['token']->id,
+                        ],
+                        'Anda sudah melakukan presensi pada sesi ini.',
+                    );
+                }
+
+                $attendance->refresh();
 
                 AuditLog::query()->create([
                     'user_id' => $student->id,

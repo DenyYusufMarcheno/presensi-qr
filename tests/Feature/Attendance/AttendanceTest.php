@@ -45,7 +45,8 @@ function assertAttendanceAttemptAudited(
     int $studentId,
     string $reason,
     string $plainToken,
-    int $expectedAttendanceCount = 0,
+    int $expectedAttendanceCount = 1,
+    string $expectedStatus = 'alpha',
 ): AuditLog {
     try {
         $attempt();
@@ -57,6 +58,10 @@ function assertAttendanceAttemptAudited(
     $audit = AuditLog::query()->where('action', 'attendance.rejected')->firstOrFail();
 
     expect(Attendance::query()->count())->toBe($expectedAttendanceCount)
+        ->and(Attendance::query()
+            ->where('session_id', $sessionId)
+            ->where('student_id', $studentId)
+            ->value('status'))->toBe($expectedStatus)
         ->and($audit->entity_type)->toBe('class_session')
         ->and($audit->entity_id)->toBe($sessionId)
         ->and($audit->payload)->toMatchArray([
@@ -110,6 +115,11 @@ beforeEach(function () {
         'class_id' => $academicClass->id,
         'student_id' => $this->student->id,
     ]);
+    Attendance::query()->create([
+        'session_id' => $this->session->id,
+        'student_id' => $this->student->id,
+        'status' => 'alpha',
+    ]);
 
     $this->plainToken = 'attendance-recording-plain-token';
     $this->token = $this->session->qrTokens()->create([
@@ -159,7 +169,7 @@ test('valid attendance and audit are stored together without persisting the raw 
     }
 });
 
-test('validation rejection is audited without creating an attendance or storing the raw QR token', function () {
+test('validation rejection preserves alpha attendance and audits without storing the raw QR token', function () {
     ClassEnrollment::query()->delete();
 
     $audit = assertAttendanceAttemptAudited(
@@ -222,7 +232,8 @@ test('token from another session is audited against the selected session without
 
     $audit = AuditLog::query()->firstOrFail();
 
-    expect(Attendance::query()->count())->toBe(0)
+    expect(Attendance::query()->count())->toBe(1)
+        ->and(Attendance::query()->firstOrFail()->status)->toBe('alpha')
         ->and($audit->entity_type)->toBe('class_session')
         ->and($audit->entity_id)->toBe($this->session->id)
         ->and($audit->payload['qr_token_id'])->toBe($otherToken->id)
@@ -300,9 +311,11 @@ test('out-of-radius rejection is audited with the room radius and measured dista
 });
 
 test('duplicate attendance rejection is audited without changing the existing attendance', function () {
-    $existingAttendance = Attendance::query()->create([
-        'session_id' => $this->session->id,
-        'student_id' => $this->student->id,
+    $existingAttendance = Attendance::query()
+        ->where('session_id', $this->session->id)
+        ->where('student_id', $this->student->id)
+        ->firstOrFail();
+    $existingAttendance->update([
         'qr_token_id' => $this->token->id,
         'status' => 'hadir',
         'checked_at' => Carbon::parse('2026-12-01 09:04', 'Asia/Jakarta'),
@@ -320,6 +333,7 @@ test('duplicate attendance rejection is audited without changing the existing at
         'already_recorded',
         $this->plainToken,
         1,
+        'hadir',
     );
 
     expect($existingAttendance->fresh()->getAttributes())->toEqual($existingAttributes);
@@ -344,7 +358,8 @@ test('an exception during the success audit rolls back attendance and records on
         'Attendance feature test',
     ))->toThrow(RuntimeException::class, 'Simulated audit failure.');
 
-    expect(Attendance::query()->count())->toBe(0)
+    expect(Attendance::query()->count())->toBe(1)
+        ->and(Attendance::query()->firstOrFail()->status)->toBe('alpha')
         ->and(AuditLog::query()->where('action', 'attendance.recorded')->count())->toBe(0)
         ->and(AuditLog::query()->where('action', 'attendance.exception')->count())->toBe(1)
         ->and(json_encode(AuditLog::query()->firstOrFail()->payload))->not->toContain($this->plainToken);
@@ -381,7 +396,8 @@ test('endpoint denies roles other than students', function (UserRole $role) {
         ->assertForbidden()
         ->assertSeeText('Akses ditolak');
 
-    expect(Attendance::query()->count())->toBe(0);
+    expect(Attendance::query()->count())->toBe(1)
+        ->and(Attendance::query()->firstOrFail()->status)->toBe('alpha');
 })->with([
     'lecturer' => [UserRole::Dosen],
     'administrator' => [UserRole::Administrator],
@@ -404,7 +420,8 @@ test('another student cannot submit attendance for the enrolled student', functi
 
     $audit = AuditLog::query()->firstOrFail();
 
-    expect(Attendance::query()->count())->toBe(0)
+    expect(Attendance::query()->count())->toBe(1)
+        ->and(Attendance::query()->firstOrFail()->status)->toBe('alpha')
         ->and($audit->payload['student_id'])->toBe($otherStudent->id);
 });
 
@@ -419,7 +436,8 @@ test('missing session id is rejected without creating an audit row', function ()
         ->assertUnprocessable()
         ->assertJsonValidationErrors('session_id');
 
-    expect(Attendance::query()->count())->toBe(0)
+    expect(Attendance::query()->count())->toBe(1)
+        ->and(Attendance::query()->firstOrFail()->status)->toBe('alpha')
         ->and(AuditLog::query()->count())->toBe(0);
 });
 
@@ -445,7 +463,8 @@ test('an unknown selected session is logged without writing an audit row', funct
         ],
     );
 
-    expect(Attendance::query()->count())->toBe(0)
+    expect(Attendance::query()->count())->toBe(1)
+        ->and(Attendance::query()->firstOrFail()->status)->toBe('alpha')
         ->and(AuditLog::query()->count())->toBe(0);
 });
 

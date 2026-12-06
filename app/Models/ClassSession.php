@@ -44,15 +44,19 @@ class ClassSession extends Model
             return false;
         }
 
-        $now = Carbon::now('Asia/Jakarta');
         $openedAt = Carbon::parse($this->getRawOriginal('opened_at'), 'Asia/Jakarta');
+        $now = Carbon::now('Asia/Jakarta');
         $sessionDate = Carbon::parse($this->getRawOriginal('tanggal'), 'Asia/Jakarta')->toDateString();
         $scheduledEnd = Carbon::parse(
             $sessionDate.' '.$this->schedule->jam_selesai,
             'Asia/Jakarta',
         );
+        $toleranceEnd = $openedAt->copy()->addMinutes($this->toleransi_menit);
+        $scanDeadline = $scheduledEnd->lessThan($toleranceEnd)
+            ? $scheduledEnd
+            : $toleranceEnd;
 
-        return $now->lessThanOrEqualTo($openedAt->copy()->addMinutes($this->toleransi_menit))
-            && $now->lessThanOrEqualTo($scheduledEnd);
+        return $now->greaterThanOrEqualTo($openedAt)
+            && $now->lessThanOrEqualTo($scanDeadline);
     }
 }

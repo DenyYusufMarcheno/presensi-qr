@@ -60,12 +60,21 @@ class AttendanceValidationService
             );
         }
 
-        if (! $session->acceptingAttendance()) {
+        if ($session->status !== 'open') {
             throw new AttendanceValidationException(
                 $sessionId,
                 'session_closed',
                 $context,
                 'Sesi presensi sudah ditutup atau tidak sedang menerima presensi.',
+            );
+        }
+
+        if (! $session->acceptingAttendance()) {
+            throw new AttendanceValidationException(
+                $sessionId,
+                'after_tolerance',
+                $context,
+                'Batas toleransi presensi telah berakhir.',
             );
         }
 
@@ -141,6 +150,7 @@ class AttendanceValidationService
         if (Attendance::query()
             ->where('session_id', $sessionId)
             ->where('student_id', $student->id)
+            ->where('status', '!=', 'alpha')
             ->exists()) {
             throw new AttendanceValidationException(
                 $sessionId,

@@ -7,8 +7,8 @@ use App\Models\Course;
 use App\Models\Room;
 use App\Models\Schedule;
 use App\Models\User;
-use Illuminate\Support\Carbon;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 function makeSessionSchedule(User $lecturer, string $weekday = 'Selasa'): Schedule
@@ -77,6 +77,22 @@ test('lecturer can open a session for an assigned schedule during the allowed wi
         ->and($session->toleransi_menit)->toBe(10)
         ->and($session->status)->toBe('open')
         ->and($session->opened_at->toDateTimeString())->toBe('2026-12-01 07:45:00');
+});
+
+test('lecturer can set the maximum tolerance of 180 minutes', function () {
+    $this->travelTo(Carbon::parse('2026-12-01 08:30', 'Asia/Jakarta'));
+    $lecturer = User::factory()->create(['role' => UserRole::Dosen]);
+    $schedule = makeSessionSchedule($lecturer);
+
+    $this->actingAs($lecturer)
+        ->post(route('dosen.schedules.sessions.store', $schedule), [
+            'mode' => 'luring',
+            'toleransi_menit' => 180,
+        ])
+        ->assertRedirect(route('dosen.sessions.index'))
+        ->assertSessionHas('status', 'Sesi kelas berhasil dibuka.');
+
+    expect($schedule->classSessions()->firstOrFail()->toleransi_menit)->toBe(180);
 });
 
 test('lecturer who does not own the schedule receives forbidden when opening or closing a session', function () {
@@ -177,17 +193,23 @@ test('invalid session modes and tolerance values are rejected', function (array 
     $lecturer = User::factory()->create(['role' => UserRole::Dosen]);
     $schedule = makeSessionSchedule($lecturer);
 
-    $this->actingAs($lecturer)
+    $response = $this->actingAs($lecturer)
         ->from(route('dosen.sessions.index'))
         ->post(route('dosen.schedules.sessions.store', $schedule), $input)
         ->assertRedirect(route('dosen.sessions.index'))
         ->assertSessionHasErrors($errorKey);
 
+    if ($errorKey === 'toleransi_menit') {
+        $response->assertSessionHasErrors([
+            'toleransi_menit' => 'Toleransi harus berada dalam rentang 1 sampai 180 menit.',
+        ]);
+    }
+
     expect($schedule->classSessions()->count())->toBe(0);
 })->with([
     'unsupported mode' => [['mode' => 'hybrid', 'toleransi_menit' => 10], 'mode'],
     'below minimum tolerance' => [['mode' => 'luring', 'toleransi_menit' => 0], 'toleransi_menit'],
-    'above maximum tolerance' => [['mode' => 'luring', 'toleransi_menit' => 61], 'toleransi_menit'],
+    'above maximum tolerance' => [['mode' => 'luring', 'toleransi_menit' => 181], 'toleransi_menit'],
 ]);
 
 test('a second session for the same schedule and date is rejected and the lecturer is directed to the existing session', function () {
@@ -267,6 +289,7 @@ test('acceptingAttendance is false for closed sessions, after schedule end, and 
     'after closing' => [['status' => 'closed'], '2026-12-01 09:05'],
     'after scheduled end' => [[], '2026-12-01 10:01'],
     'after session tolerance' => [[], '2026-12-01 09:11'],
+    'before opening' => [['opened_at' => '2026-12-01 09:01:00'], '2026-12-01 09:00'],
 ]);
 
 test('acceptingAttendance is true for an open session within its valid time range', function () {
@@ -288,6 +311,7 @@ test('lecturer session page lists only schedules assigned to the signed-in lectu
         ->actingAs($lecturer)
         ->get(route('dosen.sessions.index'))
         ->assertOk()
+        ->assertSeeText('Rentang 1 sampai 180 menit.')
         ->assertSeeText($ownSchedule->academicClass->course->nama)
         ->assertDontSeeText($otherSchedule->academicClass->course->nama);
 });
