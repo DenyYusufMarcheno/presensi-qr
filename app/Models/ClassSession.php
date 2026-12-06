@@ -37,6 +37,11 @@ class ClassSession extends Model
         return $this->hasMany(QrToken::class, 'session_id');
     }
 
+    public function leaveRequests(): HasMany
+    {
+        return $this->hasMany(LeaveRequest::class, 'session_id');
+    }
+
     public function acceptingAttendance(): bool
     {
         // FR-DS-03: Attendance is accepted only while open, within the session tolerance, and no later than the scheduled end time.

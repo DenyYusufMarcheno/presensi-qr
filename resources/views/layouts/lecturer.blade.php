@@ -19,6 +19,10 @@
                        class="block rounded-lg px-4 py-3 text-sm font-medium {{ request()->routeIs('dosen.sessions.*') || request()->routeIs('dosen.schedules.sessions.*') ? 'bg-slate-700 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                         Jadwal dan sesi kelas
                     </a>
+                    <a href="{{ route('dosen.leave-requests.index') }}"
+                       class="block rounded-lg px-4 py-3 text-sm font-medium {{ request()->routeIs('dosen.leave-requests.*') ? 'bg-slate-700 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        Pengajuan izin
+                    </a>
                 </nav>
                 <div class="border-t border-slate-700 px-6 py-5">
                     <p class="font-medium">{{ auth()->user()->name }}</p>

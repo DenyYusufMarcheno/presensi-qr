@@ -67,6 +67,10 @@
                                 @elseif ($todaySession->status === 'closed')
                                     <p class="mt-3 text-sm text-slate-500">Sesi hari ini tidak dapat dibuka kembali.</p>
                                 @endif
+                                <a class="mt-4 inline-flex rounded-md border border-indigo-700 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50"
+                                   href="{{ route('dosen.sessions.leave-requests', $todaySession) }}">
+                                    Lihat pengajuan izin
+                                </a>
                             </div>
                         @else
                             <form class="grid w-full gap-4 rounded-lg bg-slate-50 p-4 lg:max-w-xl lg:grid-cols-3"

@@ -8,9 +8,11 @@ use App\Http\Controllers\Admin\MasterDataImportController;
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Lecturer\ClassSessionController;
+use App\Http\Controllers\Lecturer\LeaveRequestController as LecturerLeaveRequestController;
 use App\Http\Controllers\Lecturer\QrProjectorController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Student\AttendanceController;
+use App\Http\Controllers\Student\LeaveRequestController as StudentLeaveRequestController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -46,6 +48,15 @@ Route::middleware(['auth', 'role:dosen'])
     ->name('dosen.')
     ->group(function () {
         Route::get('sesi', [ClassSessionController::class, 'index'])->name('sessions.index');
+        Route::get('izin', [LecturerLeaveRequestController::class, 'index'])->name('leave-requests.index');
+        Route::get('sesi/{classSession}/izin', [LecturerLeaveRequestController::class, 'sessionIndex'])
+            ->name('sessions.leave-requests');
+        Route::patch('izin/{leaveRequest}/setujui', [LecturerLeaveRequestController::class, 'approve'])
+            ->name('leave-requests.approve');
+        Route::patch('izin/{leaveRequest}/tolak', [LecturerLeaveRequestController::class, 'reject'])
+            ->name('leave-requests.reject');
+        Route::get('izin/{leaveRequest}/bukti', [LecturerLeaveRequestController::class, 'downloadEvidence'])
+            ->name('leave-requests.evidence');
         Route::post('jadwal/{schedule}/sesi', [ClassSessionController::class, 'store'])->name('schedules.sessions.store');
         Route::patch('sesi/{classSession}/tutup', [ClassSessionController::class, 'close'])->name('sessions.close');
         Route::get('sesi/{classSession}/proyektor', [QrProjectorController::class, 'show'])->name('sessions.projector');
@@ -61,6 +72,10 @@ Route::middleware(['auth', 'role:mahasiswa'])
         Route::post('presensi', [AttendanceController::class, 'store'])
             ->middleware('throttle:attendance')
             ->name('attendance.store');
+        Route::get('izin', [StudentLeaveRequestController::class, 'index'])->name('izin.index');
+        Route::post('izin', [StudentLeaveRequestController::class, 'store'])->name('izin.store');
+        Route::get('izin/{leaveRequest}/bukti', [StudentLeaveRequestController::class, 'downloadEvidence'])
+            ->name('izin.evidence');
     });
 
 require __DIR__.'/auth.php';

@@ -81,6 +81,10 @@
                 <span aria-hidden="true">⌖</span>
                 <span>Presensi</span>
             </a>
+            <a href="{{ route('mahasiswa.izin.index') }}" class="flex flex-col items-center text-sm font-medium text-slate-600">
+                <span aria-hidden="true">✓</span>
+                <span>Izin dan sakit</span>
+            </a>
             <a href="{{ route('profile.edit') }}" class="flex flex-col items-center text-sm font-medium text-slate-600">
                 <span aria-hidden="true">◉</span>
                 <span>Profil</span>

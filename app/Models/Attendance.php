@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'session_id',
@@ -29,5 +30,15 @@ class Attendance extends Model
             'gps_accuracy' => 'decimal:2',
             'distance_m' => 'decimal:2',
         ];
+    }
+
+    public function session(): BelongsTo
+    {
+        return $this->belongsTo(ClassSession::class, 'session_id');
+    }
+
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'student_id');
     }
 }

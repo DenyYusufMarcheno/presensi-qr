@@ -48,4 +48,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(ImportBatch::class, 'uploaded_by');
     }
+
+    public function leaveRequests(): HasMany
+    {
+        return $this->hasMany(LeaveRequest::class, 'student_id');
+    }
+
+    public function decidedLeaveRequests(): HasMany
+    {
+        return $this->hasMany(LeaveRequest::class, 'decided_by');
+    }
 }

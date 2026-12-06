@@ -39,9 +39,15 @@
                         <x-nav-link :href="route('dosen.sessions.index')" :active="request()->routeIs('dosen.sessions.*')">
                             Sesi saya
                         </x-nav-link>
+                        <x-nav-link :href="route('dosen.leave-requests.index')" :active="request()->routeIs('dosen.leave-requests.*')">
+                            Pengajuan izin
+                        </x-nav-link>
                     @elseif (auth()->user()->role === \App\Enums\UserRole::Mahasiswa)
                         <x-nav-link :href="route('mahasiswa.attendance.index')" :active="request()->routeIs('mahasiswa.attendance.*')">
                             Presensi
+                        </x-nav-link>
+                        <x-nav-link :href="route('mahasiswa.izin.index')" :active="request()->routeIs('mahasiswa.izin.*')">
+                            Izin dan sakit
                         </x-nav-link>
                     @endif
                 </div>
@@ -107,9 +113,15 @@
                 <x-responsive-nav-link :href="route('dosen.sessions.index')" :active="request()->routeIs('dosen.sessions.*')">
                     Sesi saya
                 </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('dosen.leave-requests.index')" :active="request()->routeIs('dosen.leave-requests.*')">
+                    Pengajuan izin
+                </x-responsive-nav-link>
             @elseif (auth()->user()->role === \App\Enums\UserRole::Mahasiswa)
                 <x-responsive-nav-link :href="route('mahasiswa.attendance.index')" :active="request()->routeIs('mahasiswa.attendance.*')">
                     Presensi
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('mahasiswa.izin.index')" :active="request()->routeIs('mahasiswa.izin.*')">
+                    Izin dan sakit
                 </x-responsive-nav-link>
             @endif
         </div>
@@ -137,10 +149,15 @@
     @if (auth()->user()->role === \App\Enums\UserRole::Mahasiswa)
         <div class="fixed inset-x-0 bottom-0 z-50 border-t border-gray-200 bg-white sm:hidden">
             <nav class="mx-auto flex max-w-7xl justify-center px-4 py-3" aria-label="Navigasi bawah">
-                <a class="flex flex-col items-center text-sm font-semibold text-indigo-700"
+                <a class="flex flex-col items-center text-sm font-semibold {{ request()->routeIs('mahasiswa.attendance.*') ? 'text-indigo-700' : 'text-slate-600' }}"
                    href="{{ route('mahasiswa.attendance.index') }}"
                    aria-current="{{ request()->routeIs('mahasiswa.attendance.*') ? 'page' : 'false' }}">
                     <span>Presensi</span>
+                </a>
+                <a class="flex flex-col items-center text-sm font-semibold {{ request()->routeIs('mahasiswa.izin.*') ? 'text-indigo-700' : 'text-slate-600' }}"
+                   href="{{ route('mahasiswa.izin.index') }}"
+                   aria-current="{{ request()->routeIs('mahasiswa.izin.*') ? 'page' : 'false' }}">
+                    <span>Izin dan sakit</span>
                 </a>
             </nav>
         </div>
