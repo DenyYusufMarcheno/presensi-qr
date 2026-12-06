@@ -16,6 +16,7 @@ class AttendanceService
 {
     public function __construct(
         private readonly AttendanceValidationService $validationService,
+        private readonly TelegramNotificationService $telegramNotifications,
     ) {}
 
     // FR-PR-07, FR-LG-01, KA-01
@@ -115,6 +116,9 @@ class AttendanceService
                     'user_agent' => $userAgent,
                     'created_at' => $checkedAt,
                 ]);
+
+                // FROT-02, KA-02
+                $this->telegramNotifications->queueAttendanceRecorded($attendance);
 
                 return $attendance;
             });

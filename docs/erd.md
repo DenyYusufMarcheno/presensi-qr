@@ -155,5 +155,5 @@ erDiagram
 - **`attendances`** menyimpan koordinat, akurasi GPS, dan jarak. Data IP dan user-agent lengkap ada di `audit_logs` (FR-LG-01).
 - **`import_batches.baris_gagal`** menyimpan nomor baris yang gagal validasi (FR-DA-02).
 - **`notification_logs`** mencatat kegagalan kirim Telegram tanpa membatalkan presensi (FROT-05, KA-02).
-- **Status `alpha`** diisi oleh cronjob setelah batas toleransi berakhir (FROT-01).
+- **Status `alpha`** dibuat sebagai status default untuk seluruh mahasiswa terdaftar saat sesi kelas dibuka, tanpa cronjob penandaan Alpha (penyimpangan FR-OT-01).
 - **Mode `daring` dan `asinkron`** kolomnya sudah disiapkan, tetapi logikanya menunggu keputusan FR-DS-02.

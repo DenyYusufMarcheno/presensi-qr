@@ -573,7 +573,7 @@ Aktor: Sistem, Mahasiswa, Dosen. Use case: UC-08 (Otomasi Auto-Alpha) dan UC-09 
 |OT-0|pengiriman notifikasi ke log dan tidak boleh|||B.6_(turunan)_|
 |5|menggagalkan proses presensi yang sudah<br>tersimpan.||||
 
-
+Catatan penyimpangan (FR-OT-01): Auto-Alpha dicapai melalui model alpha default, yakni baris presensi mahasiswa terdaftar dibuat dengan status `alpha` saat sesi kelas dibuka, tanpa cronjob penandaan Alpha setelah batas toleransi berakhir. Status hanya berubah menjadi `hadir` (saat presensi QR berhasil sebelum batas toleransi) atau `izin`/`sakit` (saat pengajuan perizinan disetujui dosen).
 
 ### **3.2.8 Modul M8: Pelaporan dan Ekspor (F8)** 
 

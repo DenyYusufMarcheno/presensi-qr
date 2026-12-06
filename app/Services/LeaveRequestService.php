@@ -19,6 +19,10 @@ use RuntimeException;
 
 class LeaveRequestService
 {
+    public function __construct(
+        private readonly TelegramNotificationService $telegramNotifications,
+    ) {}
+
     // FR-IZ-01, FR-IZ-02
     public function canSubmit(ClassSession $session, ?Carbon $now = null): bool
     {
@@ -192,7 +196,12 @@ class LeaveRequestService
             }
 
             if ($approve) {
-                $this->approveAttendance($session, $lockedRequest);
+                $attendanceId = $this->approveAttendance($session, $lockedRequest);
+            } else {
+                $attendanceId = Attendance::query()
+                    ->where('session_id', $session->id)
+                    ->where('student_id', $lockedRequest->student_id)
+                    ->value('id');
             }
 
             $decision = $approve ? 'approved' : 'rejected';
@@ -224,11 +233,19 @@ class LeaveRequestService
                 'created_at' => $decidedAt,
             ]);
 
-            return $lockedRequest->refresh();
+            $decidedRequest = $lockedRequest->refresh();
+
+            // FROT-03, KA-02
+            $this->telegramNotifications->queueLeaveDecision(
+                $decidedRequest,
+                $attendanceId !== null ? (int) $attendanceId : null,
+            );
+
+            return $decidedRequest;
         });
     }
 
-    private function approveAttendance(ClassSession $session, LeaveRequest $leaveRequest): void
+    private function approveAttendance(ClassSession $session, LeaveRequest $leaveRequest): int
     {
         $attendance = Attendance::query()
             ->where('session_id', $session->id)
@@ -237,14 +254,14 @@ class LeaveRequestService
             ->first();
 
         if ($attendance === null) {
-            Attendance::query()->create([
+            $createdAttendance = Attendance::query()->create([
                 'session_id' => $session->id,
                 'student_id' => $leaveRequest->student_id,
                 'status' => $leaveRequest->type,
                 'checked_at' => null,
             ]);
 
-            return;
+            return (int) $createdAttendance->id;
         }
 
         if ($attendance->status === 'hadir') {
@@ -266,6 +283,8 @@ class LeaveRequestService
                 'status' => $leaveRequest->type,
                 'checked_at' => null,
             ]);
+
+        return (int) $attendance->id;
     }
 
     private function storeEvidence(?UploadedFile $evidence): ?string

@@ -9,6 +9,7 @@ use App\Models\ClassEnrollment;
 use App\Models\ClassSession;
 use App\Models\Schedule;
 use App\Services\QrTokenCleanupService;
+use App\Services\TelegramNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -160,10 +161,11 @@ class ClassSessionController extends Controller
         ]);
     }
 
-    // FR-QR-01, KS-02, KS-03
+    // FR-QR-01, KS-02, KS-03, FROT-04
     public function close(
         ClassSession $classSession,
         QrTokenCleanupService $cleanupService,
+        TelegramNotificationService $telegramNotifications,
     ): RedirectResponse {
         abort_unless(
             (int) $classSession->schedule()->value('lecturer_id') === (int) auth()->id(),
@@ -171,7 +173,7 @@ class ClassSessionController extends Controller
             'Akses ditolak',
         );
 
-        $closed = DB::transaction(function () use ($classSession, $cleanupService): bool {
+        $closed = DB::transaction(function () use ($classSession, $cleanupService, $telegramNotifications): bool {
             $lockedSession = ClassSession::query()
                 ->whereKey($classSession->getKey())
                 ->lockForUpdate()
@@ -187,6 +189,9 @@ class ClassSessionController extends Controller
             ]);
 
             $cleanupService->cleanup($lockedSession);
+
+            // FROT-04, KA-02
+            $telegramNotifications->queueSessionClosedRecap($lockedSession);
 
             return true;
         });
