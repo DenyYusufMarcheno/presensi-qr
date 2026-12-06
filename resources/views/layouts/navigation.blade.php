@@ -35,6 +35,9 @@
                         <x-nav-link :href="route('admin.master-data.import.create')" :active="request()->routeIs('admin.master-data.import.*')">
                             Impor
                         </x-nav-link>
+                        <x-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">
+                            Laporan
+                        </x-nav-link>
                     @elseif (auth()->user()->role === \App\Enums\UserRole::Dosen)
                         <x-nav-link :href="route('dosen.sessions.index')" :active="request()->routeIs('dosen.sessions.*')">
                             Sesi saya
@@ -42,12 +45,18 @@
                         <x-nav-link :href="route('dosen.leave-requests.index')" :active="request()->routeIs('dosen.leave-requests.*')">
                             Pengajuan izin
                         </x-nav-link>
+                        <x-nav-link :href="route('dosen.reports.index')" :active="request()->routeIs('dosen.reports.*')">
+                            Laporan
+                        </x-nav-link>
                     @elseif (auth()->user()->role === \App\Enums\UserRole::Mahasiswa)
                         <x-nav-link :href="route('mahasiswa.attendance.index')" :active="request()->routeIs('mahasiswa.attendance.*')">
                             Presensi
                         </x-nav-link>
                         <x-nav-link :href="route('mahasiswa.izin.index')" :active="request()->routeIs('mahasiswa.izin.*')">
                             Izin dan sakit
+                        </x-nav-link>
+                        <x-nav-link :href="route('mahasiswa.reports.history')" :active="request()->routeIs('mahasiswa.reports.*')">
+                            Riwayat presensi
                         </x-nav-link>
                     @endif
                 </div>
@@ -109,6 +118,9 @@
                 <x-responsive-nav-link :href="route('admin.master-data.schedules.index')">Jadwal</x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.master-data.enrollments.index')">Pendaftaran</x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.master-data.import.create')">Impor</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">
+                    Laporan
+                </x-responsive-nav-link>
             @elseif (auth()->user()->role === \App\Enums\UserRole::Dosen)
                 <x-responsive-nav-link :href="route('dosen.sessions.index')" :active="request()->routeIs('dosen.sessions.*')">
                     Sesi saya
@@ -116,12 +128,18 @@
                 <x-responsive-nav-link :href="route('dosen.leave-requests.index')" :active="request()->routeIs('dosen.leave-requests.*')">
                     Pengajuan izin
                 </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('dosen.reports.index')" :active="request()->routeIs('dosen.reports.*')">
+                    Laporan
+                </x-responsive-nav-link>
             @elseif (auth()->user()->role === \App\Enums\UserRole::Mahasiswa)
                 <x-responsive-nav-link :href="route('mahasiswa.attendance.index')" :active="request()->routeIs('mahasiswa.attendance.*')">
                     Presensi
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('mahasiswa.izin.index')" :active="request()->routeIs('mahasiswa.izin.*')">
                     Izin dan sakit
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('mahasiswa.reports.history')" :active="request()->routeIs('mahasiswa.reports.*')">
+                    Riwayat presensi
                 </x-responsive-nav-link>
             @endif
         </div>
@@ -158,6 +176,11 @@
                    href="{{ route('mahasiswa.izin.index') }}"
                    aria-current="{{ request()->routeIs('mahasiswa.izin.*') ? 'page' : 'false' }}">
                     <span>Izin dan sakit</span>
+                </a>
+                <a class="flex flex-col items-center text-sm font-semibold {{ request()->routeIs('mahasiswa.reports.*') ? 'text-indigo-700' : 'text-slate-600' }}"
+                   href="{{ route('mahasiswa.reports.history') }}"
+                   aria-current="{{ request()->routeIs('mahasiswa.reports.*') ? 'page' : 'false' }}">
+                    <span>Riwayat</span>
                 </a>
             </nav>
         </div>
