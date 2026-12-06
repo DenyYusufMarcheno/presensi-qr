@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsurePasswordChange;
+use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -23,4 +23,17 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+        $exceptions->context(function (): array {
+            $request = request();
+            $routeUri = $request->route()?->uri();
+
+            // FR-LG-02
+            return [
+                'url' => $routeUri === null
+                    ? $request->url()
+                    : $request->getSchemeAndHttpHost().'/'.ltrim($routeUri, '/'),
+                'method' => $request->method(),
+                'user_id' => $request->user()?->getAuthIdentifier(),
+            ];
+        });
     })->create();

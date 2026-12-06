@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\AcademicClassController;
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\ClassEnrollmentController;
+use App\Http\Controllers\Admin\ClassSessionController as AdminClassSessionController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\MasterDataController;
 use App\Http\Controllers\Admin\MasterDataImportController;
@@ -50,6 +52,11 @@ Route::middleware(['auth', 'role:administrator'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
+        Route::get('audit', [AuditLogController::class, 'index'])->name('audit.index');
+        Route::get('audit/{auditLog}', [AuditLogController::class, 'show'])->name('audit.show');
+        Route::get('sesi/{classSession}', [AdminClassSessionController::class, 'show'])
+            ->whereNumber('classSession')
+            ->name('sessions.show');
         Route::get('laporan', [AdminReportController::class, 'index'])->name('reports.index');
         Route::get('laporan/kelas/{class}/ekspor/{format}', [AdminReportController::class, 'export'])
             ->whereNumber('class')

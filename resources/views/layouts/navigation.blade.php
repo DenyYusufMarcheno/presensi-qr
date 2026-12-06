@@ -38,6 +38,9 @@
                         <x-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">
                             Laporan
                         </x-nav-link>
+                        <x-nav-link :href="route('admin.audit.index')" :active="request()->routeIs('admin.audit.*')">
+                            Audit
+                        </x-nav-link>
                     @elseif (auth()->user()->role === \App\Enums\UserRole::Dosen)
                         <x-nav-link :href="route('dosen.sessions.index')" :active="request()->routeIs('dosen.sessions.*')">
                             Sesi saya
@@ -120,6 +123,9 @@
                 <x-responsive-nav-link :href="route('admin.master-data.import.create')">Impor</x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">
                     Laporan
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.audit.index')" :active="request()->routeIs('admin.audit.*')">
+                    Audit
                 </x-responsive-nav-link>
             @elseif (auth()->user()->role === \App\Enums\UserRole::Dosen)
                 <x-responsive-nav-link :href="route('dosen.sessions.index')" :active="request()->routeIs('dosen.sessions.*')">

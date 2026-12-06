@@ -16,6 +16,7 @@ test('administrator sees master data navigation without attendance navigation', 
         ->assertSeeText('Jadwal')
         ->assertSeeText('Pendaftaran')
         ->assertSeeText('Impor')
+        ->assertSeeText('Audit')
         ->assertDontSeeText('Presensi')
         ->assertDontSeeText('Sesi saya');
 });
