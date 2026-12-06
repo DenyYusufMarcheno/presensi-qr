@@ -137,6 +137,67 @@ test('opening a session initializes alpha attendances and writes one session aud
         ->and(AuditLog::query()->count())->toBe(1);
 });
 
+test('opening a partially initialized session audits only alpha rows inserted by insertOrIgnore', function () {
+    $secondStudent = User::factory()->create(['role' => UserRole::Mahasiswa]);
+    enrollAlphaSessionStudent($this->academicClass, $this->student);
+    enrollAlphaSessionStudent($this->academicClass, $secondStudent);
+    $session = makeAlphaSession($this->schedule, $this->lecturer);
+    createAlphaAttendance($session, $this->student);
+    $alphaCountBefore = Attendance::query()
+        ->where('session_id', $session->id)
+        ->where('status', 'alpha')
+        ->count();
+
+    $this->actingAs($this->lecturer)
+        ->post(route('dosen.schedules.sessions.store', $this->schedule), [
+            'mode' => 'luring',
+            'toleransi_menit' => 10,
+        ])
+        ->assertRedirect(route('dosen.sessions.index'))
+        ->assertSessionHas('status', 'Sesi hari ini sudah tersedia. Silakan lanjutkan sesi yang ditampilkan.');
+
+    $alphaCountAfter = Attendance::query()
+        ->where('session_id', $session->id)
+        ->where('status', 'alpha')
+        ->count();
+    $audit = AuditLog::query()->where('action', 'attendance.initialized')->firstOrFail();
+
+    expect($audit->payload)->toBe(['created_count' => 1])
+        ->and($audit->payload['created_count'])->toBe($alphaCountAfter - $alphaCountBefore)
+        ->and($alphaCountAfter)->toBe(2)
+        ->and(Attendance::query()
+            ->where('session_id', $session->id)
+            ->where('student_id', $this->student->id)
+            ->count())->toBe(1)
+        ->and(Attendance::query()
+            ->where('session_id', $session->id)
+            ->where('student_id', $secondStudent->id)
+            ->count())->toBe(1);
+});
+
+test('opening a session rolls back partial alpha initialization when the alpha count is inconsistent', function () {
+    $secondStudent = User::factory()->create(['role' => UserRole::Mahasiswa]);
+    enrollAlphaSessionStudent($this->academicClass, $this->student);
+    enrollAlphaSessionStudent($this->academicClass, $secondStudent);
+    $session = makeAlphaSession($this->schedule, $this->lecturer);
+    $existingAttendance = createAlphaAttendance($session, $this->student, 'hadir');
+    $this->withoutExceptionHandling();
+
+    expect(fn () => $this->actingAs($this->lecturer)
+        ->post(route('dosen.schedules.sessions.store', $this->schedule), [
+            'mode' => 'luring',
+            'toleransi_menit' => 10,
+        ]))
+        ->toThrow(\RuntimeException::class, 'Jumlah baris Alpha tidak sesuai dengan jumlah mahasiswa terdaftar.');
+
+    expect($existingAttendance->fresh()->status)->toBe('hadir')
+        ->and(Attendance::query()
+            ->where('session_id', $session->id)
+            ->where('student_id', $secondStudent->id)
+            ->exists())->toBeFalse()
+        ->and(AuditLog::query()->where('action', 'attendance.initialized')->exists())->toBeFalse();
+});
+
 test('reopening a session does not duplicate its alpha attendances or initialization audit', function () {
     $secondStudent = User::factory()->create(['role' => UserRole::Mahasiswa]);
     enrollAlphaSessionStudent($this->academicClass, $this->student);

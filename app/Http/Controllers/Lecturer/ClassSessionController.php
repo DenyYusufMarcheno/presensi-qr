@@ -139,6 +139,14 @@ class ClassSessionController extends Controller
         $createdCount = $attendanceRows === []
             ? 0
             : DB::table('attendances')->insertOrIgnore($attendanceRows);
+        $alphaCount = DB::table('attendances')
+            ->where('session_id', $session->id)
+            ->where('status', 'alpha')
+            ->count();
+
+        if ($alphaCount !== $studentIds->count()) {
+            throw new \RuntimeException('Jumlah baris Alpha tidak sesuai dengan jumlah mahasiswa terdaftar.');
+        }
 
         AuditLog::query()->create([
             'user_id' => $request->user()->id,
