@@ -1,14 +1,14 @@
 <x-app-layout>
     {{-- FR-LP-01, FR-LP-02 --}}
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Rincian Laporan Presensi</h2>
+        <h2 class="text-lg font-semibold leading-tight text-slate-900">Rincian Laporan Presensi</h2>
     </x-slot>
 
     @php($academicClass = $classSession->schedule->academicClass)
 
     <div class="py-8">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
-            <section class="rounded-lg bg-white p-6 shadow-sm">
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 <div class="mb-4 flex flex-wrap items-start justify-between gap-4">
                     <div>
                         <h3 class="text-lg font-semibold">{{ $academicClass->course->nama }} - Kelas {{ $academicClass->nama_kelas }}</h3>
@@ -24,7 +24,7 @@
                 </dl>
             </section>
 
-            <section class="rounded-lg bg-white p-6 shadow-sm">
+            <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                 <h3 class="mb-4 text-lg font-semibold">Presensi per mahasiswa pada pertemuan ini</h3>
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-slate-200 text-sm">
@@ -40,17 +40,24 @@
                                 <tr>
                                     <td class="px-3 py-2">{{ $student['npm'] }}</td>
                                     <td class="px-3 py-2">{{ $student['nama'] }}</td>
-                                    <td class="px-3 py-2">{{ ucfirst($student['status']) }}</td>
+                                    <td class="px-3 py-2">
+                                        <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold
+                                            {{ $student['status'] === 'hadir' ? 'bg-green-50 text-green-600' : '' }}
+                                            {{ in_array($student['status'], ['izin', 'sakit'], true) ? 'bg-amber-50 text-amber-600' : '' }}
+                                            {{ $student['status'] === 'alpha' ? 'bg-red-50 text-red-600' : '' }}">
+                                            {{ ucfirst($student['status']) }}
+                                        </span>
+                                    </td>
                                 </tr>
                             @empty
-                                <tr><td class="px-3 py-2 text-slate-600" colspan="3">Belum ada data presensi.</td></tr>
+                                <tr><td class="px-3 py-2 text-slate-500" colspan="3">Belum ada data presensi.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
             </section>
 
-            <section class="rounded-lg bg-white p-6 shadow-sm">
+            <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                     <h3 class="text-lg font-semibold">Rekap semester per mahasiswa</h3>
                     <div class="flex gap-3">
@@ -79,15 +86,15 @@
                                     <td class="px-3 py-2">{{ $row['npm'] }}</td>
                                     <td class="px-3 py-2">{{ $row['nama'] }}</td>
                                     <td class="px-3 py-2">{{ $row['jumlah_pertemuan'] }}</td>
-                                    <td class="px-3 py-2">{{ $row['hadir'] }}</td>
-                                    <td class="px-3 py-2">{{ $row['izin'] }}</td>
-                                    <td class="px-3 py-2">{{ $row['sakit'] }}</td>
-                                    <td class="px-3 py-2">{{ $row['alpha'] }}</td>
+                                    <td class="px-3 py-2 font-semibold text-green-600">{{ $row['hadir'] }}</td>
+                                    <td class="px-3 py-2 font-semibold text-amber-600">{{ $row['izin'] }}</td>
+                                    <td class="px-3 py-2 font-semibold text-amber-600">{{ $row['sakit'] }}</td>
+                                    <td class="px-3 py-2 font-semibold text-red-600">{{ $row['alpha'] }}</td>
                                     <td class="px-3 py-2">{{ number_format($row['persentase'], 1) }}%</td>
                                     <td class="px-3 py-2">{{ $row['status_ambang'] }}</td>
                                 </tr>
                             @empty
-                                <tr><td class="px-3 py-2 text-slate-600" colspan="9">Belum ada mahasiswa terdaftar.</td></tr>
+                                <tr><td class="px-3 py-2 text-slate-500" colspan="9">Belum ada data mahasiswa terdaftar.</td></tr>
                             @endforelse
                         </tbody>
                     </table>

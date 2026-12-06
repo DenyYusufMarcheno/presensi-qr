@@ -7,13 +7,13 @@
         <title>Dynamic QR - Presensi Kelas</title>
         @vite('resources/css/app.css')
     </head>
-    <body class="min-h-screen bg-slate-950 font-sans text-white">
+    <body class="min-h-screen bg-indigo-950 font-sans text-white">
         <main class="mx-auto flex min-h-screen max-w-5xl flex-col items-center justify-center px-6 py-10 text-center">
-            <p class="text-sm font-semibold uppercase tracking-[0.3em] text-indigo-300">Presensi kelas</p>
+            <p class="text-sm font-semibold uppercase tracking-[0.25em] text-indigo-200">Presensi QR</p>
             <h1 class="mt-3 text-3xl font-bold md:text-5xl">Dynamic QR</h1>
             <p class="mt-3 text-slate-300">Arahkan kamera ke kode QR yang sedang ditampilkan.</p>
 
-            <div class="my-8 flex min-h-72 w-full max-w-xl items-center justify-center rounded-3xl bg-white p-6 shadow-2xl md:min-h-[30rem]">
+            <div class="my-8 flex min-h-72 w-full max-w-xl items-center justify-center rounded-2xl bg-white p-6 shadow-2xl md:min-h-[30rem]">
                 <img id="qr-image" class="hidden h-auto max-h-[26rem] w-full max-w-[26rem]" alt="Kode QR presensi">
                 <p id="qr-placeholder" class="text-lg font-semibold text-slate-700">
                     {{ $isActive ? 'Kode QR sedang disiapkan.' : 'Sesi tidak aktif. Kode QR tidak tersedia.' }}
@@ -26,7 +26,7 @@
             <p id="qr-expiry" class="mt-2 text-sm text-slate-400"></p>
 
             <div class="mt-8 flex flex-wrap justify-center gap-3">
-                <button id="fullscreen-button" class="rounded-lg bg-indigo-600 px-5 py-3 font-semibold hover:bg-indigo-500" type="button">
+                <button id="fullscreen-button" class="rounded-lg bg-indigo-600 px-5 py-3 font-semibold hover:bg-indigo-500 focus-visible:ring-white" type="button">
                     Masuk layar penuh
                 </button>
                 <a class="rounded-lg border border-slate-500 px-5 py-3 font-semibold hover:bg-slate-800" href="{{ $sessionsUrl }}">

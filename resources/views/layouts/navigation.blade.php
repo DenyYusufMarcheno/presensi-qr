@@ -1,194 +1,134 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
-                    </a>
-                </div>
-
-                <div class="hidden space-x-6 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        Beranda
-                    </x-nav-link>
-
-                    @if (auth()->user()->role === \App\Enums\UserRole::Administrator)
-                        <x-nav-link :href="route('admin.master-data.index')" :active="request()->routeIs('admin.master-data.*')">
-                            Data induk
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.master-data.rooms.index')" :active="request()->routeIs('admin.master-data.rooms.*')">
-                            Ruang
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.master-data.classes.index')" :active="request()->routeIs('admin.master-data.classes.*')">
-                            Kelas
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.master-data.courses.index')" :active="request()->routeIs('admin.master-data.courses.*')">
-                            Mata kuliah
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.master-data.schedules.index')" :active="request()->routeIs('admin.master-data.schedules.*')">
-                            Jadwal
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.master-data.enrollments.index')" :active="request()->routeIs('admin.master-data.enrollments.*')">
-                            Pendaftaran
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.master-data.import.create')" :active="request()->routeIs('admin.master-data.import.*')">
-                            Impor
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">
-                            Laporan
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.audit.index')" :active="request()->routeIs('admin.audit.*')">
-                            Audit
-                        </x-nav-link>
-                    @elseif (auth()->user()->role === \App\Enums\UserRole::Dosen)
-                        <x-nav-link :href="route('dosen.sessions.index')" :active="request()->routeIs('dosen.sessions.*')">
-                            Sesi saya
-                        </x-nav-link>
-                        <x-nav-link :href="route('dosen.leave-requests.index')" :active="request()->routeIs('dosen.leave-requests.*')">
-                            Pengajuan izin
-                        </x-nav-link>
-                        <x-nav-link :href="route('dosen.reports.index')" :active="request()->routeIs('dosen.reports.*')">
-                            Laporan
-                        </x-nav-link>
-                    @elseif (auth()->user()->role === \App\Enums\UserRole::Mahasiswa)
-                        <x-nav-link :href="route('mahasiswa.attendance.index')" :active="request()->routeIs('mahasiswa.attendance.*')">
-                            Presensi
-                        </x-nav-link>
-                        <x-nav-link :href="route('mahasiswa.izin.index')" :active="request()->routeIs('mahasiswa.izin.*')">
-                            Izin dan sakit
-                        </x-nav-link>
-                        <x-nav-link :href="route('mahasiswa.reports.history')" :active="request()->routeIs('mahasiswa.reports.*')">
-                            Riwayat presensi
-                        </x-nav-link>
-                    @endif
-                </div>
+<nav x-data="{ open: false }" class="relative">
+    @if (auth()->user()->role === \App\Enums\UserRole::Administrator || auth()->user()->role === \App\Enums\UserRole::Dosen)
+        <aside class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-800 bg-indigo-950 text-white lg:flex">
+            <a class="border-b border-white/10 px-6 py-6" href="{{ route('dashboard') }}">
+                <x-application-logo class="text-white" />
+                <span class="mt-2 block text-xs font-medium text-indigo-200">
+                    {{ auth()->user()->role === \App\Enums\UserRole::Administrator ? 'Panel administrator' : 'Panel dosen' }}
+                </span>
+            </a>
+            <div class="flex-1 space-y-1 overflow-y-auto px-3 py-5">
+                <a class="block rounded-lg px-4 py-3 text-sm font-medium {{ request()->routeIs('dashboard') ? 'bg-white/15 text-white' : 'text-indigo-100 hover:bg-white/10 hover:text-white' }}" href="{{ route('dashboard') }}">Beranda</a>
+                @if (auth()->user()->role === \App\Enums\UserRole::Administrator)
+                    <a class="block rounded-lg px-4 py-3 text-sm font-medium {{ request()->routeIs('admin.master-data.*') ? 'bg-white/15 text-white' : 'text-indigo-100 hover:bg-white/10 hover:text-white' }}" href="{{ route('admin.master-data.index') }}">Data induk</a>
+                    <a class="block rounded-lg px-4 py-3 text-sm font-medium text-indigo-100 hover:bg-white/10 hover:text-white" href="{{ route('admin.master-data.rooms.index') }}">Ruang</a>
+                    <a class="block rounded-lg px-4 py-3 text-sm font-medium text-indigo-100 hover:bg-white/10 hover:text-white" href="{{ route('admin.master-data.classes.index') }}">Kelas</a>
+                    <a class="block rounded-lg px-4 py-3 text-sm font-medium text-indigo-100 hover:bg-white/10 hover:text-white" href="{{ route('admin.master-data.courses.index') }}">Mata kuliah</a>
+                    <a class="block rounded-lg px-4 py-3 text-sm font-medium text-indigo-100 hover:bg-white/10 hover:text-white" href="{{ route('admin.master-data.schedules.index') }}">Jadwal</a>
+                    <a class="block rounded-lg px-4 py-3 text-sm font-medium text-indigo-100 hover:bg-white/10 hover:text-white" href="{{ route('admin.master-data.enrollments.index') }}">Pendaftaran</a>
+                    <a class="block rounded-lg px-4 py-3 text-sm font-medium text-indigo-100 hover:bg-white/10 hover:text-white" href="{{ route('admin.master-data.import.create') }}">Impor</a>
+                    <a class="block rounded-lg px-4 py-3 text-sm font-medium {{ request()->routeIs('admin.reports.*') ? 'bg-white/15 text-white' : 'text-indigo-100 hover:bg-white/10 hover:text-white' }}" href="{{ route('admin.reports.index') }}">Laporan</a>
+                    <a class="block rounded-lg px-4 py-3 text-sm font-medium {{ request()->routeIs('admin.audit.*') ? 'bg-white/15 text-white' : 'text-indigo-100 hover:bg-white/10 hover:text-white' }}" href="{{ route('admin.audit.index') }}">Audit</a>
+                @else
+                    <a class="block rounded-lg px-4 py-3 text-sm font-medium {{ request()->routeIs('dosen.sessions.*') ? 'bg-white/15 text-white' : 'text-indigo-100 hover:bg-white/10 hover:text-white' }}" href="{{ route('dosen.sessions.index') }}">Sesi saya</a>
+                    <a class="block rounded-lg px-4 py-3 text-sm font-medium {{ request()->routeIs('dosen.leave-requests.*') ? 'bg-white/15 text-white' : 'text-indigo-100 hover:bg-white/10 hover:text-white' }}" href="{{ route('dosen.leave-requests.index') }}">Pengajuan izin</a>
+                    <a class="block rounded-lg px-4 py-3 text-sm font-medium {{ request()->routeIs('dosen.reports.*') ? 'bg-white/15 text-white' : 'text-indigo-100 hover:bg-white/10 hover:text-white' }}" href="{{ route('dosen.reports.index') }}">Laporan</a>
+                @endif
             </div>
+            <div class="border-t border-white/10 px-5 py-5">
+                <p class="truncate text-sm font-semibold">{{ auth()->user()->name }}</p>
+                <p class="mt-1 truncate text-xs text-indigo-200">{{ auth()->user()->email }}</p>
+                <a class="mt-4 inline-block text-sm font-medium text-indigo-100 underline decoration-white/40 underline-offset-4 hover:text-white" href="{{ route('profile.edit') }}">Profil</a>
+                <form class="mt-3" method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="text-sm font-medium text-indigo-100 hover:text-white" type="submit">Keluar</button>
+                </form>
+            </div>
+        </aside>
+    @endif
 
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
+    <div class="sticky top-0 z-30 border-b border-slate-200 bg-white">
+        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 {{ auth()->user()->role === \App\Enums\UserRole::Administrator || auth()->user()->role === \App\Enums\UserRole::Dosen ? 'lg:pl-64' : '' }}">
+            <a class="shrink-0 lg:hidden" href="{{ route('dashboard') }}">
+                <x-application-logo />
+            </a>
+            @if (auth()->user()->role === \App\Enums\UserRole::Mahasiswa)
+                <a class="hidden shrink-0 lg:inline-flex" href="{{ route('dashboard') }}">
+                    <x-application-logo />
+                </a>
+            @endif
+
+            @if (auth()->user()->role === \App\Enums\UserRole::Mahasiswa)
+                <div class="hidden items-center gap-1 sm:flex">
+                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">Beranda</x-nav-link>
+                    <x-nav-link :href="route('mahasiswa.attendance.index')" :active="request()->routeIs('mahasiswa.attendance.*')">Presensi</x-nav-link>
+                    <x-nav-link :href="route('mahasiswa.izin.index')" :active="request()->routeIs('mahasiswa.izin.*')">Izin dan sakit</x-nav-link>
+                    <x-nav-link :href="route('mahasiswa.reports.history')" :active="request()->routeIs('mahasiswa.reports.*')">Riwayat presensi</x-nav-link>
+                </div>
+            @endif
+
+            <div class="ml-auto flex items-center gap-2">
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ auth()->user()->name }}</div>
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
+                        <button class="inline-flex max-w-44 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:ring-indigo-700">
+                            <span class="hidden truncate sm:inline">{{ auth()->user()->name }}</span>
+                            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-900 sm:hidden" aria-hidden="true">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
+                            <svg class="h-4 w-4 text-slate-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
                         </button>
                     </x-slot>
-
                     <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            Profil
-                        </x-dropdown-link>
-
+                        <x-dropdown-link :href="route('profile.edit')">Profil</x-dropdown-link>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button class="block w-full px-4 py-2 text-start text-sm leading-5 text-gray-700 hover:bg-gray-100 focus:bg-gray-100 transition duration-150 ease-in-out" type="submit">
-                                Keluar
-                            </button>
+                            <button class="block w-full rounded-md px-4 py-2.5 text-start text-sm font-medium text-slate-700 hover:bg-slate-50" type="submit">Keluar</button>
                         </form>
                     </x-slot>
                 </x-dropdown>
-            </div>
 
-            <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
-                    <span class="sr-only">Buka menu navigasi</span>
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                Beranda
-            </x-responsive-nav-link>
-
-            @if (auth()->user()->role === \App\Enums\UserRole::Administrator)
-                <x-responsive-nav-link :href="route('admin.master-data.index')" :active="request()->routeIs('admin.master-data.*')">
-                    Data induk
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.master-data.rooms.index')">Ruang</x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.master-data.classes.index')">Kelas</x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.master-data.courses.index')">Mata kuliah</x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.master-data.schedules.index')">Jadwal</x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.master-data.enrollments.index')">Pendaftaran</x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.master-data.import.create')">Impor</x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">
-                    Laporan
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.audit.index')" :active="request()->routeIs('admin.audit.*')">
-                    Audit
-                </x-responsive-nav-link>
-            @elseif (auth()->user()->role === \App\Enums\UserRole::Dosen)
-                <x-responsive-nav-link :href="route('dosen.sessions.index')" :active="request()->routeIs('dosen.sessions.*')">
-                    Sesi saya
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('dosen.leave-requests.index')" :active="request()->routeIs('dosen.leave-requests.*')">
-                    Pengajuan izin
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('dosen.reports.index')" :active="request()->routeIs('dosen.reports.*')">
-                    Laporan
-                </x-responsive-nav-link>
-            @elseif (auth()->user()->role === \App\Enums\UserRole::Mahasiswa)
-                <x-responsive-nav-link :href="route('mahasiswa.attendance.index')" :active="request()->routeIs('mahasiswa.attendance.*')">
-                    Presensi
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('mahasiswa.izin.index')" :active="request()->routeIs('mahasiswa.izin.*')">
-                    Izin dan sakit
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('mahasiswa.reports.history')" :active="request()->routeIs('mahasiswa.reports.*')">
-                    Riwayat presensi
-                </x-responsive-nav-link>
-            @endif
-        </div>
-
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800">{{ auth()->user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ auth()->user()->email }}</div>
-            </div>
-
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    Profil
-                </x-responsive-nav-link>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button class="block w-full px-4 py-2 text-start text-sm leading-5 text-gray-700 hover:bg-gray-100 focus:bg-gray-100 transition duration-150 ease-in-out" type="submit">
-                        Keluar
+                @if (auth()->user()->role === \App\Enums\UserRole::Administrator || auth()->user()->role === \App\Enums\UserRole::Dosen)
+                    <button @click="open = ! open" class="inline-flex items-center justify-center rounded-lg p-2 text-slate-600 hover:bg-slate-100 focus-visible:ring-indigo-700 lg:hidden" type="button" aria-label="Buka menu navigasi" :aria-expanded="open">
+                        <svg class="h-5 w-5" stroke="currentColor" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                            <path :class="{ 'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                            <path :class="{ 'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
                     </button>
-                </form>
+                @endif
             </div>
         </div>
     </div>
+
+    @if (auth()->user()->role === \App\Enums\UserRole::Administrator || auth()->user()->role === \App\Enums\UserRole::Dosen)
+        <div x-show="open" x-transition class="border-b border-slate-200 bg-white px-4 py-3 shadow-sm lg:hidden">
+            <div class="space-y-1">
+                <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">Beranda</x-responsive-nav-link>
+                @if (auth()->user()->role === \App\Enums\UserRole::Administrator)
+                    <x-responsive-nav-link :href="route('admin.master-data.index')" :active="request()->routeIs('admin.master-data.*')">Data induk</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.master-data.rooms.index')">Ruang</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.master-data.classes.index')">Kelas</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.master-data.courses.index')">Mata kuliah</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.master-data.schedules.index')">Jadwal</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.master-data.enrollments.index')">Pendaftaran</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.master-data.import.create')">Impor</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">Laporan</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.audit.index')" :active="request()->routeIs('admin.audit.*')">Audit</x-responsive-nav-link>
+                @else
+                    <x-responsive-nav-link :href="route('dosen.sessions.index')" :active="request()->routeIs('dosen.sessions.*')">Sesi saya</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('dosen.leave-requests.index')" :active="request()->routeIs('dosen.leave-requests.*')">Pengajuan izin</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('dosen.reports.index')" :active="request()->routeIs('dosen.reports.*')">Laporan</x-responsive-nav-link>
+                @endif
+                <x-responsive-nav-link :href="route('profile.edit')">Profil</x-responsive-nav-link>
+            </div>
+        </div>
+    @endif
 
     @if (auth()->user()->role === \App\Enums\UserRole::Mahasiswa)
-        <div class="fixed inset-x-0 bottom-0 z-50 border-t border-gray-200 bg-white sm:hidden">
-            <nav class="mx-auto flex max-w-7xl justify-center px-4 py-3" aria-label="Navigasi bawah">
-                <a class="flex flex-col items-center text-sm font-semibold {{ request()->routeIs('mahasiswa.attendance.*') ? 'text-indigo-700' : 'text-slate-600' }}"
-                   href="{{ route('mahasiswa.attendance.index') }}"
-                   aria-current="{{ request()->routeIs('mahasiswa.attendance.*') ? 'page' : 'false' }}">
-                    <span>Presensi</span>
+        <div class="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,23,42,0.06)] sm:hidden">
+            <div class="mx-auto grid max-w-xl grid-cols-4 px-2 py-2" aria-label="Navigasi bawah">
+                <a class="flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-[11px] font-semibold {{ request()->routeIs('mahasiswa.attendance.*') ? 'text-indigo-900' : 'text-slate-500' }}" href="{{ route('mahasiswa.attendance.index') }}" aria-current="{{ request()->routeIs('mahasiswa.attendance.*') ? 'page' : 'false' }}">
+                    <span aria-hidden="true">⌖</span><span>Presensi</span>
                 </a>
-                <a class="flex flex-col items-center text-sm font-semibold {{ request()->routeIs('mahasiswa.izin.*') ? 'text-indigo-700' : 'text-slate-600' }}"
-                   href="{{ route('mahasiswa.izin.index') }}"
-                   aria-current="{{ request()->routeIs('mahasiswa.izin.*') ? 'page' : 'false' }}">
-                    <span>Izin dan sakit</span>
+                <a class="flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-[11px] font-semibold {{ request()->routeIs('mahasiswa.izin.*') ? 'text-indigo-900' : 'text-slate-500' }}" href="{{ route('mahasiswa.izin.index') }}" aria-current="{{ request()->routeIs('mahasiswa.izin.*') ? 'page' : 'false' }}">
+                    <span aria-hidden="true">✓</span><span>Izin/sakit</span>
                 </a>
-                <a class="flex flex-col items-center text-sm font-semibold {{ request()->routeIs('mahasiswa.reports.*') ? 'text-indigo-700' : 'text-slate-600' }}"
-                   href="{{ route('mahasiswa.reports.history') }}"
-                   aria-current="{{ request()->routeIs('mahasiswa.reports.*') ? 'page' : 'false' }}">
-                    <span>Riwayat</span>
+                <a class="flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-[11px] font-semibold {{ request()->routeIs('mahasiswa.reports.*') ? 'text-indigo-900' : 'text-slate-500' }}" href="{{ route('mahasiswa.reports.history') }}" aria-current="{{ request()->routeIs('mahasiswa.reports.*') ? 'page' : 'false' }}">
+                    <span aria-hidden="true">◷</span><span>Riwayat</span>
                 </a>
-            </nav>
+                <a class="flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-[11px] font-semibold {{ request()->routeIs('profile.*') ? 'text-indigo-900' : 'text-slate-500' }}" href="{{ route('profile.edit') }}" aria-current="{{ request()->routeIs('profile.*') ? 'page' : 'false' }}">
+                    <span aria-hidden="true">◉</span><span>Profil</span>
+                </a>
+            </div>
         </div>
     @endif
 </nav>

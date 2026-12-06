@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-xl font-semibold leading-tight text-gray-800">
+        <h2 class="text-lg font-semibold leading-tight text-slate-900">
             Presensi Mahasiswa
         </h2>
     </x-slot>
@@ -8,9 +8,9 @@
     <main
         data-attendance-scanner
         data-store-url="{{ route('mahasiswa.attendance.store') }}"
-        class="mx-auto min-h-screen max-w-3xl bg-slate-50 px-4 pb-28 pt-6 sm:px-6"
+        class="mx-auto max-w-3xl px-4 pb-8 pt-6 sm:px-6"
     >
-        <section class="rounded-2xl bg-white p-5 shadow-sm sm:p-8">
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
             <p class="text-sm font-semibold uppercase tracking-wide text-indigo-700">Presensi kelas</p>
             <h1 class="mt-2 text-2xl font-bold text-slate-900">Pemindaian QR</h1>
             <p class="mt-2 text-sm leading-6 text-slate-600">
@@ -50,7 +50,7 @@
                     id="attendance-start"
                     type="button"
                     @disabled($sessions->isEmpty())
-                    class="flex-1 rounded-xl bg-indigo-700 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-50"
+                    class="min-h-14 flex-1 rounded-xl bg-indigo-900 px-4 py-4 text-base font-semibold text-white hover:bg-indigo-800 focus-visible:ring-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     Mulai pemindaian
                 </button>
@@ -75,7 +75,7 @@
         </section>
     </main>
 
-    <nav class="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white px-6 pb-[env(safe-area-inset-bottom)] shadow-lg">
+    <nav class="hidden">
         <div class="mx-auto flex max-w-3xl items-center justify-around py-3">
             <a href="{{ route('mahasiswa.attendance.index') }}" class="flex flex-col items-center text-sm font-semibold text-indigo-700">
                 <span aria-hidden="true">⌖</span>

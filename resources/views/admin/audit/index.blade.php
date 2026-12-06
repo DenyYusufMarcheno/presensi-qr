@@ -1,12 +1,12 @@
 <x-app-layout>
     {{-- FR-LG-01, KAU-01 --}}
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Audit</h2>
+        <h2 class="text-lg font-semibold leading-tight text-slate-900">Audit</h2>
     </x-slot>
 
     <div class="py-8">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
-            <section class="rounded-lg bg-white p-6 shadow-sm">
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 @if (filled($filters['entity_type'] ?? null) && filled($filters['entity_id'] ?? null))
                     <p class="mb-4 text-sm text-slate-600">
                         Menampilkan audit untuk {{ $filters['entity_type'] }} #{{ $filters['entity_id'] }}.
@@ -54,7 +54,7 @@
                 </form>
             </section>
 
-            <section class="rounded-lg bg-white p-6 shadow-sm">
+            <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-slate-200 text-sm">
                         <thead>
@@ -80,7 +80,7 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td class="px-3 py-2 text-slate-600" colspan="5">Tidak ada entri audit.</td></tr>
+                                <tr><td class="px-3 py-2 text-slate-500" colspan="5">Belum ada data audit.</td></tr>
                             @endforelse
                         </tbody>
                     </table>

@@ -7,13 +7,15 @@
 
     <main class="mx-auto max-w-4xl space-y-8 px-4 py-6 sm:px-6">
         @if (session('status'))
-            <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-green-800" role="status">
+            <div class="mb-1 flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-700" role="status">
+                <span aria-hidden="true">✓</span>
                 {{ session('status') }}
             </div>
         @endif
 
         @if ($errors->any())
-            <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800" role="alert">
+            <div class="mb-1 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700" role="alert">
+                <span aria-hidden="true">!</span>
                 <ul class="list-inside list-disc">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -22,7 +24,7 @@
             </div>
         @endif
 
-        <section class="rounded-xl bg-white p-6 shadow-sm">
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
             <h1 class="text-2xl font-bold text-slate-900">Ajukan izin atau sakit</h1>
             <p class="mt-2 text-sm text-slate-600">
                 Bukti surat wajib untuk pengajuan sakit dan opsional untuk izin. Format PDF, JPG, atau PNG, maksimal 2 MB.
@@ -80,14 +82,14 @@
                         @enderror
                     </div>
 
-                    <button class="rounded-md bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800" type="submit">
+                    <button class="min-h-12 w-full rounded-lg bg-indigo-900 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-800 sm:w-auto" type="submit">
                         Kirim pengajuan
                     </button>
                 </form>
             @endif
         </section>
 
-        <section class="rounded-xl bg-white p-6 shadow-sm">
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
             <h2 class="text-xl font-bold text-slate-900">Riwayat pengajuan</h2>
             <div class="mt-4 space-y-3">
                 @forelse ($leaveRequests as $leaveRequest)
@@ -104,9 +106,9 @@
                                 </p>
                             </div>
                             <span class="rounded-full px-3 py-1 text-sm font-medium
-                                {{ $leaveRequest->status === 'approved' ? 'bg-green-100 text-green-800' : '' }}
-                                {{ $leaveRequest->status === 'rejected' ? 'bg-red-100 text-red-800' : '' }}
-                                {{ $leaveRequest->status === 'pending' ? 'bg-amber-100 text-amber-900' : '' }}">
+                                {{ $leaveRequest->status === 'approved' ? 'bg-green-50 text-green-600' : '' }}
+                                {{ $leaveRequest->status === 'rejected' ? 'bg-red-50 text-red-600' : '' }}
+                                {{ $leaveRequest->status === 'pending' ? 'bg-amber-50 text-amber-600' : '' }}">
                                 {{ ['pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'][$leaveRequest->status] }}
                             </span>
                         </div>

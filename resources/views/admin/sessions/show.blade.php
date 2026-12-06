@@ -1,20 +1,20 @@
 <x-app-layout>
     {{-- FR-LG-01, KAU-01 --}}
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Detail sesi kelas</h2>
+        <h2 class="text-lg font-semibold leading-tight text-slate-900">Detail sesi kelas</h2>
     </x-slot>
 
     @php($academicClass = $classSession->schedule->academicClass)
 
     <div class="py-8">
         <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
-            <section class="rounded-lg bg-white p-6 shadow-sm">
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
                 <div class="mb-5 flex flex-wrap items-start justify-between gap-4">
                     <div>
                         <h3 class="text-lg font-semibold">{{ $academicClass->course->nama }} - Kelas {{ $academicClass->nama_kelas }}</h3>
                         <p class="text-sm text-slate-600">Pertemuan {{ $classSession->tanggal->format('d/m/Y') }}</p>
                     </div>
-                    <a class="text-indigo-700 underline"
+                    <a class="text-sm font-semibold text-indigo-800 underline underline-offset-4 hover:text-indigo-950"
                        href="{{ route('admin.audit.index', ['entity_type' => 'class_session', 'entity_id' => $classSession->id]) }}">
                         Lihat audit sesi ini
                     </a>
